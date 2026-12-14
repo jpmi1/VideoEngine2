@@ -17,7 +17,6 @@ const videoRequests = {};
  * Configuration for video generation
  */
 const videoConfig = {
-  apiKey: process.env.GEMINI_API_KEY || 'REDACTED_GEMINI_KEY',
   aspectRatio: '16:9', // Ensure 16:9 aspect ratio for all videos
   resolution: '1920x1080', // Full HD resolution
   frameRate: 30, // 30 fps for smooth video
