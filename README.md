@@ -1,36 +1,109 @@
-# VideoEngine - Bulk AI Video Creation App
+# VideoEngine with Kling AI Integration
 
-This is a minimal working Angular/Ionic application structure for the VideoEngine application. This application is designed to be deployed to Railway.app.
+This application provides video generation capabilities using Kling AI with 16:9 aspect ratio and Google Drive integration for direct downloads.
 
-## Features (Planned)
+## Environment Variables Setup
 
-- Spreadsheet Import: Upload and process spreadsheets with video specifications
-- Video Generation: Integration with multiple AI video generation APIs
-- Cloud Storage: Connect to Google Drive and Box for storing videos
-- TikTok Integration: Direct posting to TikTok with analytics
+This application uses environment variables for secure credential management. You need to set up the following environment variables:
 
-## Getting Started
+### Required Environment Variables
 
-1. Clone this repository
-2. Install dependencies: `npm install`
-3. Run locally: `npm start`
-4. Build for production: `npm run build`
+```
+# Kling AI API Credentials
+KLING_API_KEY_ID=your_kling_api_key_id
+KLING_API_KEY_SECRET=your_kling_api_key_secret
 
-## Deployment
+# Google Drive API Credentials (for Drive integration)
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=your_google_redirect_uri
+```
 
-This application is configured for deployment to Railway.app using the included nixpacks.toml and railway.json files.
+### Setting Up Environment Variables
 
-## Project Structure
+#### For Development
 
-- `/src`: Application source code
-  - `/app`: Angular components and modules
-  - `/assets`: Static assets
-  - `/environments`: Environment configuration
-  - `/theme`: Ionic theming
-- `/www`: Build output directory
-- `server.js`: Express server for serving the application
-- `package.json`: Dependencies and scripts
-- `angular.json`: Angular configuration
-- `ionic.config.json`: Ionic configuration
-- `nixpacks.toml`: Railway build configuration
-- `railway.json`: Railway deployment configuration
+1. Create a `.env` file in the root directory of the project
+2. Add the environment variables as shown above
+3. The application will automatically load these variables in development mode
+
+Example `.env` file:
+```
+KLING_API_KEY_ID=your_kling_api_key_id
+KLING_API_KEY_SECRET=your_kling_api_key_secret
+GOOGLE_CLIENT_ID=your_google_client_id
+GOOGLE_CLIENT_SECRET=your_google_client_secret
+GOOGLE_REDIRECT_URI=http://localhost:3000/auth/google/callback
+```
+
+#### For Railway Deployment
+
+1. Go to your Railway project dashboard
+2. Navigate to the "Variables" tab
+3. Add each environment variable with its corresponding value
+4. Deploy your application
+
+## Installation and Setup
+
+1. Clone the repository
+2. Install dependencies:
+   ```
+   npm install
+   ```
+3. Set up environment variables as described above
+4. Start the server:
+   ```
+   npm start
+   ```
+
+## API Endpoints
+
+### Video Generation
+
+- `POST /api/advanced-video/generate` - Generate a video with Kling AI
+  - Request body:
+    ```json
+    {
+      "prompt": "A beautiful mountain landscape with a flowing river",
+      "options": {
+        "duration": 10,
+        "enhancePrompt": true
+      }
+    }
+    ```
+
+- `GET /api/advanced-video/status/:taskId` - Check video generation status
+
+### Google Drive Integration
+
+- `POST /api/advanced-video/upload-to-drive` - Upload a video to Google Drive
+  - Request body:
+    ```json
+    {
+      "videoUrl": "https://example.com/video.mp4",
+      "fileName": "my_video.mp4"
+    }
+    ```
+
+- `GET /api/advanced-video/drive-download/:fileId` - Get a direct download link
+
+### Testing and Monitoring
+
+- `GET /api/env-check` - Check environment variables status
+- `GET /api/health` - Health check endpoint
+- `GET /api/run-tests` - Run tests
+- `GET /test-report` - View test report
+- `GET /api/test-logs` - View test logs
+
+## Testing
+
+Run the tests:
+```
+node tests/kling-ai-test.js
+```
+
+## Security Notes
+
+- Never commit your `.env` file to version control
+- Regularly rotate your API keys for better security
+- Use environment variables for all sensitive credentials
