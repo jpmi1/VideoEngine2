@@ -10,7 +10,6 @@ const path = require('path');
 // Configuration
 const config = {
   baseUrl: process.env.TEST_BASE_URL || 'http://localhost:8080',
-  apiKey: process.env.GEMINI_API_KEY || 'REDACTED_GEMINI_KEY',
   logPath: path.join(__dirname, '..', 'logs', 'video-generation-test.log')
 };
 
@@ -40,6 +39,13 @@ function log(message, level = 'INFO') {
  * Test Gemini video generation directly
  */
 async function testGeminiVideoGeneration() {
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    const error = 'Set GEMINI_API_KEY to run the direct Gemini test.';
+    log(error, 'ERROR');
+    return { success: false, error };
+  }
+
   log('Testing Gemini video generation directly');
   
   try {
@@ -70,12 +76,14 @@ async function testGeminiVideoGeneration() {
     
     log('Making direct API call to Gemini');
     const response = await axios.post(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-video:generateContent?key=${config.apiKey}`,
+      'https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-video:generateContent',
       payload,
       {
         headers: {
+          'x-goog-api-key': apiKey,
           'Content-Type': 'application/json'
         },
+        maxRedirects: 0,
         timeout: 60000 // 60 second timeout
       }
     );
@@ -107,7 +115,7 @@ async function testGeminiVideoGeneration() {
     }
     
     if (videoUrl) {
-      log(`Successfully generated video: ${videoUrl}`, 'SUCCESS');
+      log('Gemini returned a video URL.', 'SUCCESS');
       
       // Validate video URL
       try {
@@ -125,7 +133,6 @@ async function testGeminiVideoGeneration() {
       };
     } else {
       log('No video URL found in response', 'ERROR');
-      log(`Response data: ${JSON.stringify(response.data, null, 2)}`, 'ERROR');
       
       return {
         success: false,
@@ -134,14 +141,13 @@ async function testGeminiVideoGeneration() {
       };
     }
   } catch (error) {
-    log(`Error testing Gemini video generation: ${error.message}`, 'ERROR');
-    log(`Error details: ${error.response ? JSON.stringify(error.response.data, null, 2) : 'No response data'}`, 'ERROR');
-    
-    return {
-      success: false,
-      error: error.message,
-      details: error.response ? error.response.data : null
-    };
+    // A provider error may echo credentials. Keep only the HTTP status.
+    const status = error.response?.status;
+    const message = Number.isInteger(status)
+      ? `Gemini request failed with HTTP ${status}.`
+      : 'Gemini request failed.';
+    log(message, 'ERROR');
+    return { success: false, error: message };
   }
 }
 
@@ -371,7 +377,6 @@ async function runAllTests() {
   log('=== Starting Video Generation Tests ===');
   log(`Date: ${new Date().toISOString()}`);
   log(`Base URL: ${config.baseUrl}`);
-  log(`API Key: ${config.apiKey ? config.apiKey.substring(0, 10) + '...' : 'Not set'}`);
   
   try {
     // Test Gemini video generation directly
